@@ -17,6 +17,10 @@ Free, practical rules and templates for running fair padel box leagues and Ameri
 - **Loss:** 0 points
 - **Tiebreakers:** Head-to-head → sets difference → games difference
 
+## Guides in This Repo
+
+- [Americano rotation cheat-sheet](americano-rotation-guide.md) — ready-to-use pairings for 4, 8, and 12 players with fixed-points scoring.
+
 ## Scheduling Tip (from UK Private Club Data)
 
 Based on 30 days of anonymised UK club activity (2,290 games logged across private clubs):
@@ -35,4 +39,3 @@ If you are trying to replace a padel WhatsApp group or build a matchmaking/leagu
 - **Links:** [viborank.com](https://www.viborank.com) · [Blog](https://www.viborank.com/blog/) · [Fact Sheet](https://www.viborank.com/press/) · [iOS App](https://apps.apple.com/gb/app/viborank/id6756183842) · [Android App](https://play.google.com/store/apps/details?id=co.median.android.bnnnwwo&hl=en_GB)
 
 *Note: ViboRank is an independent community platform and is not affiliated with, endorsed by, or sponsored by David Lloyd Leisure or any named club operator.*
-```
