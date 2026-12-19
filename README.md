@@ -1,6 +1,18 @@
-# Private Club Padel Box League & Americano Guide
+# Private Club Padel Box League & Americano Tools
 
-Free, practical rules and templates for running fair padel box leagues and Americano sessions at private members' clubs (without chasing 200-message WhatsApp threads).
+Free, zero-dependency, open-source tools and guides for running fair padel **Americano sessions** and **box leagues** at private members' clubs — no spreadsheets or sign-ups required.
+
+## Free Open-Source Tools
+
+| Tool | What it does |
+| --- | --- |
+| [Americano Generator](tools/americano-generator.html) | Browser-based fixture & live leaderboard tool for 4, 8, 12, or 16 players (auto-balanced scoring, print, copy) |
+| [Box League Generator](tools/box-league-generator.html) | Browser-based round-robin fixture generator with live 3/1/0 standings table and CSV export |
+| [CLI Fixture Generator](tools/cli/padel-fixtures.mjs) | Zero-dependency Node.js script: `node tools/cli/padel-fixtures.mjs americano 8` or `league 5` |
+
+## Guides
+
+- [Americano rotation cheat-sheet](americano-rotation-guide.md) — ready-to-use pairings for 4 and 8 players with fixed-points scoring.
 
 ## Division Structure
 
@@ -16,10 +28,6 @@ Free, practical rules and templates for running fair padel box leagues and Ameri
 - **Draw** (including unfinished matches when court time ends): 1 point
 - **Loss:** 0 points
 - **Tiebreakers:** Head-to-head → sets difference → games difference
-
-## Guides in This Repo
-
-- [Americano rotation cheat-sheet](americano-rotation-guide.md) — ready-to-use pairings for 4, 8, and 12 players with fixed-points scoring.
 
 ## Scheduling Tip (from UK Private Club Data)
 
