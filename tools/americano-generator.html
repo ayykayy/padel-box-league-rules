@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Free Padel Americano Generator — Open Source Tool</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #0a0a0f; color: #f1f5f9; line-height: 1.5; padding: 28px 16px 64px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .grad { background: linear-gradient(90deg, #60a5fa, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.025em; }
+  p.sub { color: #94a3b8; margin: 0 0 24px; }
+  .card {
+    background: #12121a; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 20px; margin-bottom: 20px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: #0a0a0f; color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 11px; font-size: 0.92rem;
+  }
+  textarea { min-height: 92px; resize: vertical; font-family: inherit; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button {
+    border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff;
+  }
+  button.sec { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .round { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .round:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .round-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: #60a5fa; font-weight: 700; margin-bottom: 8px; }
+  .match {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.9rem;
+  }
+  .team-a { text-align: right; }
+  .score-box { display: flex; align-items: center; gap: 6px; }
+  .score-box input { width: 54px; text-align: center; padding: 6px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.07); font-variant-numeric: tabular-nums; }
+  th { color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .foot { margin-top: 28px; font-size: 0.85rem; color: #94a3b8; text-align: center; }
+  .foot a { color: #60a5fa; text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+  @media print {
+    body { background: #fff; color: #000; }
+    .card { border: 1px solid #ddd; background: #fff; }
+    button, .controls { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Padel <span class="grad">Americano Generator</span></h1>
+  <p class="sub">Zero-dependency, browser-only fixture &amp; live leaderboard tool for 4, 8, 12, or 16 players. No sign-up required.</p>
+
+  <div class="card controls">
+    <div class="grid">
+      <div>
+        <label for="points">Points per round</label>
+        <select id="points">
+          <option value="16">16 points</option>
+          <option value="24" selected>24 points (standard)</option>
+          <option value="32">32 points</option>
+        </select>
+      </div>
+      <div>
+        <label for="preset">Quick player count</label>
+        <select id="preset">
+          <option value="4">4 players (1 court, 3 rounds)</option>
+          <option value="8" selected>8 players (2 courts, 7 rounds)</option>
+          <option value="12">12 players (3 courts, 11 rounds)</option>
+          <option value="16">16 players (4 courts, 15 rounds)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="players">Player names (one per line — must be a multiple of 4)</label>
+      <textarea id="players"></textarea>
+    </div>
+    <div class="btn-row">
+      <button onclick="generate()">Generate Schedule</button>
+      <button class="sec" onclick="window.print()">Print Schedule</button>
+      <button class="sec" onclick="copyText()">Copy Text</button>
+    </div>
+  </div>
+
+  <div class="card" id="standingsCard" style="display:none">
+    <h2>Live Standings</h2>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Played</th><th>Points</th><th>Diff</th></tr></thead>
+      <tbody id="standingsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card" id="scheduleCard" style="display:none">
+    <h2>Rounds &amp; Scores</h2>
+    <div id="roundsContainer"></div>
+  </div>
+
+  <div class="foot">
+    Need automatic Americano scheduling, level-matched games, and box leagues on your phone?
+    Try <a href="https://www.viborank.com" target="_blank" rel="noopener">ViboRank</a> — free core app on iOS &amp; Android (built by someone in the community).<br />
+    Independent platform, not affiliated with or endorsed by David Lloyd Leisure.
+  </div>
+</div>
+
+<script>
+const SCHEDULES = {
+  4: [
+    [[[0,1],[2,3]]],
+    [[[0,2],[1,3]]],
+    [[[0,3],[1,2]]]
+  ],
+  8: [
+    [[[0,1],[2,3]],[[4,5],[6,7]]],
+    [[[0,2],[4,6]],[[1,3],[5,7]]],
+    [[[0,3],[5,6]],[[1,2],[4,7]]],
+    [[[0,4],[1,5]],[[2,6],[3,7]]],
+    [[[0,5],[2,7]],[[1,6],[3,4]]],
+    [[[0,6],[3,5]],[[1,7],[2,4]]],
+    [[[0,7],[1,4]],[[2,5],[3,6]]]
+  ]
+};
+
+// Circle-method pairing fallback for 12 / 16 players (fair partner rotation)
+function buildCircleSchedule(n) {
+  const rounds = [];
+  const arr = Array.from({ length: n }, (_, i) => i);
+  for (let r = 0; r < n - 1; r++) {
+    const pairs = [];
+    for (let i = 0; i < n / 2; i++) {
+      pairs.push([arr[i], arr[n - 1 - i]]);
+    }
+    const matches = [];
+    for (let m = 0; m < pairs.length; m += 2) {
+      if (pairs[m + 1]) matches.push([pairs[m], pairs[m + 1]]);
+    }
+    rounds.push(matches);
+    arr.splice(1, 0, arr.pop());
+  }
+  return rounds;
+}
+
+let state = { names: [], rounds: [], scores: {}, target: 24 };
+
+function fillPreset(n) {
+  document.getElementById("players").value = Array.from({ length: n }, (_, i) => `Player ${i + 1}`).join("\n");
+}
+document.getElementById("preset").addEventListener("change", (e) => fillPreset(Number(e.target.value)));
+fillPreset(8);
+
+function generate() {
+  const names = document.getElementById("players").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (names.length < 4 || names.length % 4 !== 0) {
+    alert("Please enter a multiple of 4 players (e.g. 4, 8, 12, or 16).");
+    return;
+  }
+  const target = Number(document.getElementById("points").value) || 24;
+  const rounds = SCHEDULES[names.length] || buildCircleSchedule(names.length);
+  state = { names, rounds, scores: {}, target };
+  render();
+}
+
+function setScore(r, m, side, val) {
+  const key = `${r}-${m}`;
+  if (val === "") { delete state.scores[key]; renderStandings(); return; }
+  const num = Math.max(0, Math.min(state.target, Number(val)));
+  if (Number.isNaN(num)) return;
+  const a = side === "a" ? num : state.target - num;
+  const b = state.target - a;
+  state.scores[key] = [a, b];
+  const other = document.getElementById(`sc-${key}-${side === "a" ? "b" : "a"}`);
+  if (other) other.value = side === "a" ? b : a;
+  renderStandings();
+}
+
+function render() {
+  document.getElementById("standingsCard").style.display = "block";
+  document.getElementById("scheduleCard").style.display = "block";
+  const box = document.getElementById("roundsContainer");
+  box.innerHTML = state.rounds.map((matches, r) => `
+    <div class="round">
+      <div class="round-title">Round ${r + 1}</div>
+      ${matches.map((pair, m) => {
+        const key = `${r}-${m}`;
+        const a = `${state.names[pair[0][0]]} & ${state.names[pair[0][1]]}`;
+        const b = `${state.names[pair[1][0]]} & ${state.names[pair[1][1]]}`;
+        return `<div class="match">
+          <div class="team-a">${escapeHtml(a)}</div>
+          <div class="score-box">
+            <input id="sc-${key}-a" type="number" min="0" max="${state.target}" placeholder="—" oninput="setScore(${r},${m},'a',this.value)" />
+            <span>:</span>
+            <input id="sc-${key}-b" type="number" min="0" max="${state.target}" placeholder="—" oninput="setScore(${r},${m},'b',this.value)" />
+          </div>
+          <div>${escapeHtml(b)}</div>
+        </div>`;
+      }).join("")}
+    </div>
+  `).join("");
+  renderStandings();
+}
+
+function renderStandings() {
+  const stats = state.names.map((name) => ({ name, played: 0, pts: 0, against: 0 }));
+  state.rounds.forEach((matches, r) => {
+    matches.forEach((pair, m) => {
+      const sc = state.scores[`${r}-${m}`];
+      if (!sc) return;
+      pair[0].forEach(i => { stats[i].played++; stats[i].pts += sc[0]; stats[i].against += sc[1]; });
+      pair[1].forEach(i => { stats[i].played++; stats[i].pts += sc[1]; stats[i].against += sc[0]; });
+    });
+  });
+  stats.sort((a, b) => b.pts - a.pts || (b.pts - b.against) - (a.pts - a.against));
+  document.getElementById("standingsBody").innerHTML = stats.map((s, idx) =>
+    `<tr><td>${idx + 1}</td><td>${escapeHtml(s.name)}</td><td>${s.played}</td><td><strong>${s.pts}</strong></td><td>${s.pts - s.against >= 0 ? "+" : ""}${s.pts - s.against}</td></tr>`
+  ).join("");
+}
+
+function copyText() {
+  const lines = state.rounds.map((matches, r) =>
+    `Round ${r + 1}\n` + matches.map((p, m) =>
+      `  Court ${m + 1}: ${state.names[p[0][0]]} & ${state.names[p[0][1]]} vs ${state.names[p[1][0]]} & ${state.names[p[1][1]]}`
+    ).join("\n")
+  );
+  navigator.clipboard.writeText(lines.join("\n\n"));
+  alert("Schedule copied to clipboard!");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+generate();
+</script>
+</body>
+</html>
